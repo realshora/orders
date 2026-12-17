@@ -1,4 +1,4 @@
-const V='orders-v17',FILES=['./','index.html','data.js','manifest.json','logo.png','report-logo.png','icon-192.png','icon-512.png','icon-maskable.png'];
+const V='orders-v18',FILES=['./','index.html','data.js','manifest.json','anton.ttf','logo.png','report-logo.png','icon-192.png','icon-512.png','icon-maskable.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&/^orders-v\d+$/.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

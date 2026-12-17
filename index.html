@@ -121,6 +121,7 @@ nav .fab.on{background:linear-gradient(160deg,#a85a2d,#7f3f1d);box-shadow:0 12px
 .sec::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:10px;background:radial-gradient(circle at 35% 30%,#eaa573,#a4572a);box-shadow:1px 2px 3px rgba(60,40,30,.3)}
 </style>
 <style>
+@font-face{font-family:'Anton';src:url('anton.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 .dye-ui .dye-card-item{min-width:0;overflow-wrap:anywhere;flex:1}.dye-ui .dye-card-item small{display:block;margin-top:4px}.dye-ui .tot{flex:none}.dye-ui button.card .meta{margin-top:12px}
 .dye-ui .card{cursor:default}.dye-ui button.card{width:100%;font:inherit;color:inherit;text-align:start;border:0;cursor:pointer}.dye-ui .lineTotal{text-align:end;min-height:22px}.dye-ui .sum{width:100%;margin:0 0 22px}.dye-ui .print-sheet{display:none}.dye-ui .tight{margin-top:0}.dye-ui .meta{gap:10px;align-items:center}.dye-ui .line-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.dye-ui .sum b{font-size:20px;overflow-wrap:anywhere}.dye-ui .day p{margin:2px 0}.dye-ui .dye-actions{margin-bottom:18px}
 @media print{
@@ -551,8 +552,124 @@ function order(){const s=read(),o=s.orders.find(x=>x.id===current);if(!o){list()
  const lines=grouped(o).map(g=>`<div class="day"><div class="h"><b>${esc(g[0].l.item)}</b><small class="mut">${fmt(g.length)} وزن</small></div>${g.map(({l,i})=>`<div class="dye-variant"><p><b>${fmt(l.tubs)} حوض × ${fmt(l.weight)} كجم</b></p><p class="mut">إجمالي ${fmt(kg(l))} كجم · متبقي ${fmt(remaining(o,i))} كجم</p></div>`).join('')}</div>`).join('');
  const form=a.r?`<div class="sec">تسجيل تجهيز</div><label>البند<select id="dye-log-line">${o.lines.map((l,i)=>remaining(o,i)>0?`<option value="${i}">${esc(l.item)} · حوض ${fmt(l.weight)} كجم</option>`:'').join('')}</select></label><label>الكمية اللي اتجهزت (كجم)<input id="dye-log-kg" inputmode="decimal" placeholder="بالكيلو"></label>${btn('سجّل التجهيز','log','pri')}`:'';
  const rows=o.logs.slice().reverse().map(l=>`<div class="day"><div class="h"><b>${fmt(l.kg)} كجم</b><small class="mut">${fd(l.date)}</small></div><p class="mut">${esc(o.lines[l.line].item)}</p></div>`).join('');
- shell('طلبية صباغة',esc(o.customer),btn('رجوع للطلبيات','list','back')+summary+`<div class="two dye-actions">${btn('تعديل الطلبية','edit')}${btn('حذف الطلبية','del','ghost del')}</div>`+(a.r&&a.rt<=s.threshold?`<div class="hint">الطلبية قربت تخلص. باقي ${fmt(a.rt)} حوض.</div>`:'')+lines+btn('طباعة ورقة التجهيز','print')+form+`<div class="sec">سجل التجهيز</div>${rows||'<p class="mut">مفيش تجهيز مسجّل.</p>'}`,printSheet(o,a));}
+ shell('طلبية صباغة',esc(o.customer),btn('رجوع للطلبيات','list','back')+summary+`<div class="two dye-actions">${btn('تعديل الطلبية','edit')}${btn('حذف الطلبية','del','ghost del')}</div>`+(a.r&&a.rt<=s.threshold?`<div class="hint">الطلبية قربت تخلص. باقي ${fmt(a.rt)} حوض.</div>`:'')+lines+`<div class="two dye-actions">${btn('مشاركة كصورة','share-img','pri')}${btn('تنزيل الصورة','save-img')}</div>`+form+`<div class="sec">سجل التجهيز</div>${rows||'<p class="mut">مفيش تجهيز مسجّل.</p>'}`,printSheet(o,a));}
 function confirmEdit(dropped){shell('تأكيد التعديل','الوزن اللي بيتغير أو يتمسح بيشيل معاه سجل التجهيز',btn('رجوع للتعديل','cancel-edit','back')+`<div class="hint">التعديل هيشيل ${fmt(dropped)} تسجيل تجهيز. لو عايز تحافظ عليهم، رجّع نفس عدد الأحواض ووزن الحوض زي ما هما.</div>`+btn('أكمل التعديل','confirm-edit','ghost del'));}
+
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
+function rr(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.lineTo(px+w-r,py);x.quadraticCurveTo(px+w,py,px+w,py+r);x.lineTo(px+w,py+h-r);x.quadraticCurveTo(px+w,py+h,px+w-r,py+h);x.lineTo(px+r,py+h);x.quadraticCurveTo(px,py+h,px,py+h-r);x.lineTo(px,py+r);x.quadraticCurveTo(px,py,px+r,py);x.closePath();}
+const AR2LAT={'ا':'A','أ':'A','إ':'E','آ':'A','ب':'B','ت':'T','ث':'TH','ج':'G','ح':'H','خ':'KH','د':'D','ذ':'Z','ر':'R','ز':'Z','س':'S','ش':'SH','ص':'S','ض':'D','ط':'T','ظ':'Z','ع':'A','غ':'GH','ف':'F','ق':'K','ك':'K','ل':'L','م':'M','ن':'N','ه':'H','و':'OU','ي':'Y','ى':'A','ة':'A','ء':'','ئ':'E','ؤ':'O'};
+const SKIPW=new Set(['مصنع','شركة','مؤسسة','ورشة','معرض','للتجارة','للغزل','للنسيج','للصباغة','للتجهيز','أولاد','اولاد','ورثة','ورثه','وأولاده','وشركاه','إخوان','اخوان','جروب','group']);
+function latinOf(name){
+ const raw=String(name||'').trim();
+ if(!raw)return '';
+ if(/[A-Za-z]/.test(raw)&&!/[\u0600-\u06FF]/.test(raw))return raw.toUpperCase().replace(/\s+/g,' ');
+ const clean=raw.replace(/[،.,\-_\/\\()\[\]«»"']/g,' ');
+ let words=clean.split(/\s+/).filter(Boolean);
+ const kept=words.filter(w=>!SKIPW.has(w));
+ if(kept.length)words=kept;
+ const tr=w=>{
+   if(w.startsWith('ال')&&w.length>3){const r=[...w.slice(2)].map(c=>AR2LAT[c]!==undefined?AR2LAT[c]:c.toUpperCase()).join('');return 'EL '+r;}
+   return [...w].map(c=>AR2LAT[c]!==undefined?AR2LAT[c]:c.toUpperCase()).join('');
+ };
+ const out=words.map(tr).join(' ').replace(/\s+/g,' ').trim();
+ return out||raw;
+}
+async function sheetBlob(o,a){
+ try{if(document.fonts&&document.fonts.load){await document.fonts.load("400 120px Anton");}if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(_){}
+ const S=2,W=820,M=54,IW=W-M*2,R=W-M;
+ const FONT="'IBM Plex Sans Arabic','Tajawal',system-ui,Tahoma,sans-serif";
+ const HEADS="'El Messiri',"+FONT;
+ const MAG='#d92bb5',INK='#f6f3f7',MUT='#a89fb2',LINE='#3b3342',PANEL='rgba(255,255,255,.035)';
+ const rows=grouped(o);
+ const rowH=104,rowGap=18,rowsTop=722;
+ const nRows=rows.reduce((n,g)=>n+g.length,0);
+ const notesTop=rowsTop+nRows*(rowH+rowGap)+18;
+ const notesH=200,footH=120;
+ const H=notesTop+notesH+footH;
+ const c=document.createElement('canvas');c.width=W*S;c.height=Math.round(H*S);
+ const x=c.getContext('2d');x.scale(S,S);x.direction='rtl';
+ const t=(str,y,size=18,weight=400,color=INK,align='right',at=R,dir='rtl',font=FONT)=>{x.font=`${weight} ${size}px ${font}`;x.fillStyle=color;x.textAlign=align;x.direction=dir;x.fillText(str,at,y);};
+ const cut=(str,n)=>{str=String(str||'');return str.length>n?str.slice(0,n-1)+'…':str;};
+ // background
+ x.fillStyle='#0b0710';x.fillRect(0,0,W,H);
+ let g=x.createRadialGradient(W/2,230,20,W/2,230,520);
+ g.addColorStop(0,'rgba(217,43,181,.38)');g.addColorStop(.55,'rgba(160,40,150,.14)');g.addColorStop(1,'rgba(11,7,16,0)');
+ x.fillStyle=g;x.fillRect(0,0,W,700);
+ g=x.createRadialGradient(W/2,H-160,10,W/2,H-160,420);
+ g.addColorStop(0,'rgba(217,43,181,.16)');g.addColorStop(1,'rgba(11,7,16,0)');
+ x.fillStyle=g;x.fillRect(0,H-560,W,560);
+ // top bar
+ const logo=await loadImg('logo.png');
+ if(logo){const lw=132,lh=logo.height*(lw/logo.width);x.globalAlpha=.95;x.drawImage(logo,W/2-lw/2,38,lw,lh);x.globalAlpha=1;}
+ // hero
+ x.textAlign='center';x.direction='rtl';
+ const ghost=latinOf(o.customer);
+ x.direction='ltr';
+ const GHO="'Anton',"+HEADS;
+ let hf=230;
+ x.font=`400 ${hf}px ${GHO}`;
+ let gw=x.measureText(ghost).width;
+ const gmax=IW-8;
+ if(gw>gmax){hf=Math.max(60,Math.floor(hf*gmax/gw));x.font=`400 ${hf}px ${GHO}`;gw=x.measureText(ghost).width;}
+ const cy=300;
+ x.fillStyle='rgba(224,64,192,.36)';x.fillText(ghost,W/2,cy+hf*0.36);
+ // customer + date
+ t('العميل',498,15,600,MUT,'right',R);
+ t(cut(o.customer,34),534,38,700,INK,'right',R);
+ t('التاريخ',498,15,600,MUT,'left',M);
+ t(fd(o.date),534,30,600,INK,'left',M);
+ // stats
+ const stats=[[fmt(a.t),'حوض إجمالي'],[fmt(a.k)+' كجم','كجم إجمالي'],[fmt(a.rt),'حوض متبقي']];
+ const bw=(IW-2*16)/3,bh=104;
+ stats.forEach((st,i)=>{
+  const bx=R-bw-i*(bw+16);
+  x.fillStyle=PANEL;rr(x,bx,586,bw,bh,18);x.fill();
+  x.strokeStyle=LINE;x.lineWidth=1.5;rr(x,bx,586,bw,bh,18);x.stroke();
+  x.textAlign='center';x.direction='ltr';x.font=`700 40px ${FONT}`;x.fillStyle=INK;x.fillText(st[0],bx+bw/2,644);
+  x.direction='rtl';x.font=`500 16px ${FONT}`;x.fillStyle=MUT;x.fillText(st[1],bx+bw/2,672);
+ });
+ // rows
+ let y=rowsTop;
+ rows.forEach(grp=>grp.forEach(({l,i})=>{
+  x.fillStyle=PANEL;rr(x,M,y,IW,rowH,16);x.fill();
+  x.strokeStyle=LINE;x.lineWidth=1.5;rr(x,M,y,IW,rowH,16);x.stroke();
+  // big tub count on the left
+  x.textAlign='center';x.direction='ltr';x.font=`700 46px ${FONT}`;x.fillStyle=INK;
+  x.fillText(fmt(l.tubs),M+78,y+58);
+  x.direction='rtl';x.font=`500 15px ${FONT}`;x.fillStyle=MAG;x.fillText('حوض',M+78,y+84);
+  x.strokeStyle=LINE;x.beginPath();x.moveTo(M+150,y+18);x.lineTo(M+150,y+rowH-18);x.stroke();
+  // text block
+  t(cut(l.item,30),y+42,26,700,INK,'right',R-24);
+  const parts=['وزن الحوض '+fmt(l.weight)+' كجم','إجمالي '+fmt(kg(l))+' كجم','متبقي '+fmt(remaining(o,i))+' كجم'];
+  if(ready(o,i)>0)parts.push('اتجهز '+fmt(ready(o,i))+' كجم');
+  t(parts.join('  ·  '),y+78,18,400,MUT,'right',R-24);
+  y+=rowH+rowGap;
+ }));
+ // notes
+ x.fillStyle=PANEL;rr(x,M,notesTop,IW,notesH,18);x.fill();
+ x.strokeStyle=LINE;x.lineWidth=1.5;rr(x,M,notesTop,IW,notesH,18);x.stroke();
+ t('ملاحظات التجهيز',notesTop+38,20,600,MAG,'right',R-24);
+ x.strokeStyle='rgba(246,243,247,.18)';x.setLineDash([3,6]);
+ for(let i=1;i<=3;i++){const ly=notesTop+70+i*32;x.beginPath();x.moveTo(M+24,ly);x.lineTo(R-24,ly);x.stroke();}
+ x.setLineDash([]);
+ // footer
+ const fy=H-46;
+ t('اسم المنفّذ',fy-24,15,600,MUT,'right',R-6);
+ t('........................',fy+2,18,400,INK,'right',R-6);
+ t('التاريخ',fy-24,15,600,MUT,'left',M+6);
+ t('........................',fy+2,18,400,INK,'left',M+6);
+ return await new Promise(r=>{try{c.toBlob(b=>r(b),'image/png');}catch(_){r(null);}});
+}
+async function sheetFile(o){
+ const a=sums(o);
+ const blob=await sheetBlob(o,a);
+ if(!blob)throw Error('image');
+ const name='ورقة-تجهيز-'+String(o.customer).replace(/\s+/g,'-')+'-'+o.date+'.png';
+ return new File([blob],name,{type:'image/png'});
+}
+function saveFile(file){
+ const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
 function printSheet(o,a){return `<article class="print-sheet"><header><img src="logo.png" alt="التوحيد إيجيبت"><div><h1>ورقة تجهيز طلبية صباغة</h1><p>التوحيد إيجيبت · قسم التجهيز</p></div></header><p><b>العميل:</b> ${esc(o.customer)}</p><p><b>التاريخ:</b> ${fd(o.date)}</p><div class="pstats"><b>${fmt(a.t)} حوض إجمالي</b><b>${fmt(a.k)} كجم إجمالي</b><b>${fmt(a.rt)} حوض متبقي</b></div><table><thead><tr><th>الصنف</th><th>عدد الأحواض</th><th>وزن الحوض</th><th>الإجمالي</th><th>اتجهز</th><th>المتبقي</th></tr></thead><tbody>${grouped(o).map(g=>g.map(({l,i},j)=>`<tr><td>${j===0?esc(l.item):''}</td><td>${fmt(l.tubs)}</td><td>${fmt(l.weight)} كجم</td><td>${fmt(kg(l))} كجم</td><td>${fmt(ready(o,i))} كجم</td><td>${fmt(remaining(o,i))} كجم</td></tr>`).join('')).join('')}</tbody></table><section class="pnotes"><b>ملاحظات التجهيز</b><div></div><div></div><div></div></section><footer><span>اسم المنفّذ: ........................</span><span>التاريخ: ........................</span></footer></article>`;}
 function todayView(){const rows=read().orders.flatMap(o=>o.logs.filter(l=>l.date===today()).map(l=>({o,l})));shell('تجهيز الصباغة النهاردة',fd(today()),btn('رجوع للصباغة','list','back')+`<div class="sum"><div><b>${fmt(rows.reduce((a,r)=>a+r.l.kg,0))}</b><span>كجم اتجهزت</span></div><div><b>${rows.length}</b><span>تسجيل</span></div><div><b>${new Set(rows.map(r=>r.o.id)).size}</b><span>طلبيات</span></div></div>`+(rows.map(({o,l})=>`<div class="day"><div class="h"><b>${esc(o.customer)}</b><b>${fmt(l.kg)} كجم</b></div><p class="mut">${esc(o.lines[l.line].item)}</p></div>`).join('')||'<div class="empty">مفيش تجهيز مسجّل النهاردة.</div>'));}
 function settings(){const s=read();shell('إعدادات الصباغة','خاصة بقسم الصباغة فقط',btn('رجوع للصباغة','list','back')+`<label>التنبيه لما يتبقى كام حوض؟<input id="dye-limit" type="number" min="0" max="999" step="1" inputmode="numeric" value="${s.threshold}"></label>${btn('حفظ الإعدادات','limit','pri')}<div class="sec">نقل بيانات تطبيق الصباغة المنفصل</div><p class="mut">اختار نسخة التصدير. هنضيف الطلبيات الجديدة بس، من غير مسح أو مزامنة مع التطبيق القديم.</p>${btn('استيراد نسخة الصباغة','import')}<input type="file" id="dye-import" accept="application/json,.json" hidden>`);}
@@ -601,6 +718,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dye]');if(
  case 'del-yes':{const s=read();s.orders=s.orders.filter(x=>x.id!==current);write(s);current=null;list();toast('اتمسحت الطلبية');break;}
  case 'open-back':order();break;
  case 'log':{const s=read(),o=s.orders.find(x=>x.id===current),line=+$d('dye-log-line').value,v=num($d('dye-log-kg').value);if(!(v>=.01)||v>remaining(o,line)){toast('اكتب كمية صحيحة ما تزيدش عن متبقي البند',1);break;}o.logs.push({line,kg:Math.round(v*100)/100,date:today()});write(s);order();toast('اتسجل التجهيز');break;}
+ case 'save-img':{const o=read().orders.find(x=>x.id===current);if(!o)break;sheetFile(o).then(f=>{saveFile(f);toast('الصورة اتنزلت في صور الموبايل');}).catch(()=>toast('الصورة ما اتعملتش. جرّب تاني.',1));break;}
+ case 'share-img':{const o=read().orders.find(x=>x.id===current);if(!o)break;sheetFile(o).then(async f=>{try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'ورقة تجهيز طلبية صباغة'});}else{saveFile(f);toast('المشاركة مش متاحة هنا، الصورة اتنزلت في صور الموبايل');}}catch(err){if(err&&err.name!=='AbortError')toast('المشاركة ما تمتش. جرّب تنزيل الصورة.',1);}}).catch(()=>toast('الصورة ما اتعملتش. جرّب تاني.',1));break;}
  case 'print':document.body.classList.add('dye-print');window.print();break;
  case 'limit':{const raw=$d('dye-limit').value,n=Number(raw);if(!raw||!Number.isInteger(n)||n<0||n>999){toast('اكتب عدد أحواض صحيح',1);break;}const s=read();s.threshold=n;write(s);toast('اتحفظ حد التنبيه');break;}
  case 'import':$d('dye-import').click();break;
