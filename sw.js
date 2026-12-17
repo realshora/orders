@@ -1,4 +1,4 @@
-const V='orders-v19',FILES=['./','index.html','data.js','manifest.json','anton.ttf','logo.png','report-logo.png','icon-192.png','icon-512.png','icon-maskable.png'];
+const V='orders-v20',FILES=['./','index.html','data.js','manifest.json','anton.ttf','logo.png','report-logo.png','icon-192.png','icon-512.png','icon-maskable.png','zainlam-50.woff2','plex-ar-400.woff2','plex-ar-700.woff2','geliant.ttf','sheet-emblem-dark.png','sheet-emblem-light.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&/^orders-v\d+$/.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
