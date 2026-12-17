@@ -120,6 +120,18 @@ nav .fab.on{background:linear-gradient(160deg,#a85a2d,#7f3f1d);box-shadow:0 12px
 .hills{position:fixed;inset:auto 0 0 0;height:48vh;z-index:-1;pointer-events:none;opacity:.6;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400' preserveAspectRatio='none'><defs><linearGradient id='a' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23cddbd5'/><stop offset='1' stop-color='%23a8beb7'/></linearGradient><linearGradient id='b' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23b9ccc5'/><stop offset='1' stop-color='%2392aba4'/></linearGradient><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23e3ede8'/><stop offset='1' stop-color='%23bdd0c9'/></linearGradient></defs><path fill='url(%23a)' d='M0 160C120 90 220 140 330 110 470 70 560 150 800 70V400H0Z'/><path fill='url(%23b)' d='M0 250C140 190 260 280 400 230 540 180 650 260 800 200V400H0Z'/><path fill='url(%23c)' d='M0 320C160 280 300 350 460 310 600 275 700 330 800 300V400H0Z'/></svg>") no-repeat bottom/100% 100%}
 .sec::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:10px;background:radial-gradient(circle at 35% 30%,#eaa573,#a4572a);box-shadow:1px 2px 3px rgba(60,40,30,.3)}
 </style>
+<style>
+.dye-ui .dye-card-item{min-width:0;overflow-wrap:anywhere;flex:1}.dye-ui .dye-card-item small{display:block;margin-top:4px}.dye-ui .tot{flex:none}.dye-ui button.card .meta{margin-top:12px}
+.dye-ui .card{cursor:default}.dye-ui button.card{width:100%;font:inherit;color:inherit;text-align:start;border:0;cursor:pointer}.dye-ui .lineTotal{text-align:end;min-height:22px}.dye-ui .sum{width:100%;margin:0 0 22px}.dye-ui .print-sheet{display:none}.dye-ui .tight{margin-top:0}.dye-ui .meta{gap:10px;align-items:center}.dye-ui .line-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.dye-ui .sum b{font-size:20px;overflow-wrap:anywhere}.dye-ui .day p{margin:2px 0}.dye-ui .dye-actions{margin-bottom:18px}
+@media print{
+ @page dye-paper{size:A4;margin:12mm}
+ html:has(body.dye-print){background:#fff!important}
+ body.dye-print{margin:0;padding:0;background:white;color:#172321;font-size:11pt}body.dye-print::before,body.dye-print::after,body.dye-print .hills,body.dye-print #toast,body.dye-print nav,body.dye-print .dye-noprint{display:none!important}
+ body.dye-print #app .print-sheet{display:block!important;page:dye-paper}body.dye-print .print-sheet header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #5f7f7a;padding-bottom:8mm;gap:5mm}
+ body.dye-print .print-sheet header img{width:25mm;height:auto}body.dye-print .print-sheet h1{font-size:19pt;margin:0}body.dye-print .print-sheet p{margin:3mm 0}body.dye-print .print-sheet .pstats{display:flex;gap:10mm;padding:5mm 0;font-size:13pt}
+ body.dye-print .print-sheet table{width:100%;border-collapse:collapse;font-size:10pt}body.dye-print .print-sheet th,body.dye-print .print-sheet td{border-bottom:1px solid #9aaca7;padding:2mm;text-align:right}body.dye-print .print-sheet th{background:#dfe8e3}body.dye-print .print-sheet tr{break-inside:avoid}body.dye-print .print-sheet thead{display:table-header-group}body.dye-print .pnotes{margin-top:10mm;break-inside:avoid}body.dye-print .pnotes div{height:8mm;border-bottom:1px dotted #9aaca7}body.dye-print .print-sheet footer{display:flex;justify-content:space-between;gap:8mm;margin-top:14mm;break-inside:avoid}
+}
+</style>
 </head>
 <body>
 <div class="hills" aria-hidden="true"></div>
@@ -213,7 +225,7 @@ function addView(){
   <button class="pri" data-act="saveA">حفظ التجهيز</button></main>`;
 }
 function newView(){return head('طلبية جديدة')+`<main style="padding-top:20px"><label>اسم العميل<input id="nc"></label><label>الصنف (مثال: 3.2سم ليكرا)<input id="ni"></label><label>الألوان (افصل بينها بفاصلة)<input id="nl" placeholder="كحلي، اسود، بيج"></label><label>الكمية المطلوبة بالكجم (اختياري)<input id="nt" inputmode="decimal"></label><button class="pri" data-act="saveN">إنشاء الطلبية</button><button class="ghost" data-act="tab" data-t="home">إلغاء</button></main>`}
-function moreView(){return head('المزيد','نسخ احتياطي للبيانات')+`<main style="padding-top:20px"><p class="mut" style="line-height:1.8">البيانات محفوظة على الموبايل. خد نسخة احتياطية من وقت لوقت، وتقدر ترجعها على أي موبايل تاني.</p><label>الاسم اللي بيظهر في خانة "إعداد" بالتقرير<input id="pn" value="${esc(prepName())}"></label><button class="pri" data-act="exp">حفظ نسخة احتياطية</button><button class="ghost" data-act="imp">استرجاع نسخة</button><button class="ghost" style="color:var(--rd);border-color:var(--rd)" data-act="reset">إرجاع بيانات الشيت الأصلية</button></main>`}
+function moreView(){return head('المزيد','نسخ احتياطي للبيانات')+`<main style="padding-top:20px"><button class="ghost" data-dye="list" style="margin:0 0 18px">الصباغة</button><p class="mut" style="line-height:1.8">البيانات محفوظة على الموبايل. خد نسخة احتياطية من وقت لوقت، وتقدر ترجعها على أي موبايل تاني.</p><label>الاسم اللي بيظهر في خانة "إعداد" بالتقرير<input id="pn" value="${esc(prepName())}"></label><button class="pri" data-act="exp">حفظ نسخة احتياطية</button><button class="ghost" data-act="imp">استرجاع نسخة</button><button class="ghost" style="color:var(--rd);border-color:var(--rd)" data-act="reset">إرجاع بيانات الشيت الأصلية</button></main>`}
 function editView(o){const bc=byColor(o);return `<header class="hd"><button class="back" data-act="back">رجوع</button><div class="row"><img src="logo.png" width="64" height="47" alt=""><div><h1>تعديل الطلبية</h1><p>${esc(o.client)}</p></div></div></header><main style="padding-top:18px">
 ${o.photo&&P[o.photo]?`<img class="hero" src="${P[o.photo]}" alt="">`:''}
 <div class="two"><button class="wa" style="margin-top:0" data-act="pic" data-id="${o.id}" data-k="">${o.photo?'تغيير صورة الشريط':'إضافة صورة الشريط'}</button>${o.photo?`<button class="wa" style="margin-top:0;background:#f6e1dc;color:var(--rd)" data-act="unpic" data-id="${o.id}" data-k="">حذف الصورة</button>`:'<span></span>'}</div>
@@ -448,8 +460,75 @@ document.addEventListener('change',e=>{const t=e.target,o=st.eo&&byId(st.eo);if(
 st.tpl=6
 document.addEventListener('change',e=>{if(e.target.id=='pn'){try{localStorage.setItem('tw-prep',e.target.value.trim())}catch(x){}toast('تم الحفظ')}});
 document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('.card[data-act]')){e.preventDefault();e.target.click()}});
-render();pAll().then(m=>{P=m;render()});
+render();pAll().then(m=>{P=m;if(!document.querySelector(".dye-ui"))render()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script>
+(()=>{
+'use strict';
+const storeKey='tawheed-orders-dyeing-v1';
+const $d=id=>document.getElementById(id);
+const empty=()=>({orders:[],threshold:3});
+function read(){const s=localStorage.getItem(storeKey);if(!s)return empty();const v=JSON.parse(s);if(!Array.isArray(v.orders)||!Number.isInteger(v.threshold))throw Error('storage');return v;}
+function write(s){localStorage.setItem(storeKey,JSON.stringify(s));}
+const btn=(label,act,cl='ghost',extra='')=>`<button type="button" class="${cl}" data-dye="${act}" ${extra}>${label}</button>`;
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const kg=l=>Math.round(l.weight*l.tubs*100)/100;
+const ready=(o,i)=>o.logs.filter(x=>x.line===i).reduce((s,x)=>s+x.kg,0);
+const remaining=(o,i)=>Math.max(0,Math.round((kg(o.lines[i])-ready(o,i))*100)/100);
+const sums=o=>o.lines.reduce((a,l,i)=>({t:a.t+l.tubs,k:a.k+kg(l),r:a.r+remaining(o,i),rt:a.rt+Math.ceil(remaining(o,i)/l.weight-1e-8)}),{t:0,k:0,r:0,rt:0});
+const status=(a,n)=>!a.r?'اتجهزت':a.rt<=n?'قربت تخلص':'شغالة';
+let current=null, draft=null, from='list', pending=null;
+function shell(title,subtitle,inner,print=''){st.tab='more';document.body.classList.remove('dye-print');$d('app').innerHTML=`<div class="dye-ui"><div class="dye-noprint">${head(title,subtitle)}<main>${inner}</main></div>${print}</div>`+nav();window.scrollTo(0,0);}
+function list(){const s=read();current=null;draft=null;const o=s.orders;
+ const active=o.filter(x=>sums(x).r).length, low=o.filter(x=>{const a=sums(x);return a.r&&a.rt<=s.threshold;}).length;
+ shell('الصباغة','طلبيات المخزن والتجهيز اليومي',btn('رجوع للمزيد','more','back')+`<div class="sum"><div><b>${o.length}</b><span>إجمالي الطلبيات</span></div><div><b>${active}</b><span>طلبيات شغالة</span></div><div><b>${low}</b><span>قربت تخلص</span></div></div>`+btn('استلام طلبية من المخزن','new','pri')+`<div class="two dye-actions">${btn('تجهيز النهاردة','today')}${btn('إعدادات الصباغة','settings')}</div><div class="sec">طلبيات الصباغة</div>`+(o.length?o.slice().reverse().map(x=>{const a=sums(x);return `<button type="button" class="card" data-dye="open" data-id="${esc(x.id)}"><span class="top"><span class="dye-card-item"><b>${esc(x.customer)}</b><small>${esc([...new Set(x.lines.map(l=>l.item))].join('، '))}</small></span><span class="tot">${fmt(a.rt)}<small>حوض متبقي</small></span></span><span class="meta"><span>${status(a,s.threshold)} · ${fd(x.date)}</span><span>${fmt(a.r)} كجم متبقي</span></span></button>`;}).join(''):'<div class="empty">مفيش طلبيات صباغة لسه.</div>'));}
+function form(){const row=(l,i)=>`<div class="day" data-line="${i}"><div class="line-top"><b>بند ${i+1}</b>${draft.lines.length>1?btn('حذف','remove','ib del',`data-i="${i}"`):''}</div><label>الصنف<input data-k="item" value="${esc(l.item)}" maxlength="120" required></label><div class="two"><label>عدد الأحواض<input data-k="tubs" inputmode="numeric" value="${esc(l.tubs)}" required></label><label>وزن الحوض (كجم)<input data-k="weight" inputmode="decimal" value="${esc(l.weight)}" required></label></div><p class="mut lineTotal">إجمالي البند: ${fmt(kg({tubs:num(l.tubs)||0,weight:num(l.weight)||0}))} كجم</p></div>`;
+ shell('استلام طلبية صباغة',fd(today()),btn('رجوع للصباغة','list','back')+`<form id="dye-form" novalidate><label>اسم العميل<input id="dye-customer" value="${esc(draft.customer)}" maxlength="100" required></label>${draft.lines.map(row).join('')}<p class="mut lineTotal" id="dye-grand"></p>${btn('إضافة بند','add')}${btn('حفظ الطلبية','save','pri')}</form>`); formTotals();}
+function collect(){draft.customer=$d('dye-customer').value;document.querySelectorAll('#dye-form [data-line]').forEach((r,i)=>r.querySelectorAll('[data-k]').forEach(x=>draft.lines[i][x.dataset.k]=x.value));}
+function formTotals(){collect();let grand=0;document.querySelectorAll('#dye-form [data-line]').forEach((r,i)=>{const l=draft.lines[i],v=kg({tubs:num(l.tubs)||0,weight:num(l.weight)||0});grand+=v;r.querySelector('.lineTotal').textContent=`إجمالي البند: ${fmt(v)} كجم`;});$d('dye-grand').textContent=`إجمالي الطلبية: ${fmt(grand)} كجم`;}
+function order(){const s=read(),o=s.orders.find(x=>x.id===current);if(!o){list();return;}const a=sums(o);
+ const summary=`<div class="sum"><div><b>${fmt(a.t)}</b><span>حوض إجمالي</span></div><div><b>${fmt(a.rt)}</b><span>حوض متبقي</span></div><div><b>${fmt(a.r)}</b><span>كجم متبقي</span></div></div>`;
+ const lines=o.lines.map((l,i)=>`<div class="day"><div class="h"><b>${esc(l.item)}</b><small class="mut">${fmt(l.tubs)} حوض × ${fmt(l.weight)} كجم</small></div><p class="mut">إجمالي ${fmt(kg(l))} كجم · متبقي ${fmt(remaining(o,i))} كجم</p></div>`).join('');
+ const form=a.r?`<div class="sec">تسجيل تجهيز</div><label>البند<select id="dye-log-line">${o.lines.map((l,i)=>remaining(o,i)>0?`<option value="${i}">${esc(l.item)} · حوض ${fmt(l.weight)} كجم</option>`:'').join('')}</select></label><label>الكمية اللي اتجهزت (كجم)<input id="dye-log-kg" inputmode="decimal" placeholder="بالكيلو"></label>${btn('سجّل التجهيز','log','pri')}`:'';
+ const rows=o.logs.slice().reverse().map(l=>`<div class="day"><div class="h"><b>${fmt(l.kg)} كجم</b><small class="mut">${fd(l.date)}</small></div><p class="mut">${esc(o.lines[l.line].item)}</p></div>`).join('');
+ shell('طلبية صباغة',esc(o.customer),btn('رجوع للطلبيات','list','back')+summary+(a.r&&a.rt<=s.threshold?`<div class="hint">الطلبية قربت تخلص. باقي ${fmt(a.rt)} حوض.</div>`:'')+lines+btn('طباعة ورقة التجهيز','print')+form+`<div class="sec">سجل التجهيز</div>${rows||'<p class="mut">مفيش تجهيز مسجّل.</p>'}`,printSheet(o,a));}
+function printSheet(o,a){return `<article class="print-sheet"><header><img src="logo.png" alt="التوحيد إيجيبت"><div><h1>ورقة تجهيز طلبية صباغة</h1><p>التوحيد إيجيبت · قسم التجهيز</p></div></header><p><b>العميل:</b> ${esc(o.customer)}</p><p><b>التاريخ:</b> ${fd(o.date)}</p><div class="pstats"><b>${fmt(a.t)} حوض إجمالي</b><b>${fmt(a.k)} كجم إجمالي</b><b>${fmt(a.rt)} حوض متبقي</b></div><table><thead><tr><th>الصنف</th><th>عدد الأحواض</th><th>وزن الحوض</th><th>الإجمالي</th><th>اتجهز</th><th>المتبقي</th></tr></thead><tbody>${o.lines.map((l,i)=>`<tr><td>${esc(l.item)}</td><td>${fmt(l.tubs)}</td><td>${fmt(l.weight)} كجم</td><td>${fmt(kg(l))} كجم</td><td>${fmt(ready(o,i))} كجم</td><td>${fmt(remaining(o,i))} كجم</td></tr>`).join('')}</tbody></table><section class="pnotes"><b>ملاحظات التجهيز</b><div></div><div></div><div></div></section><footer><span>اسم المنفّذ: ........................</span><span>التاريخ: ........................</span></footer></article>`;}
+function todayView(){const rows=read().orders.flatMap(o=>o.logs.filter(l=>l.date===today()).map(l=>({o,l})));shell('تجهيز الصباغة النهاردة',fd(today()),btn('رجوع للصباغة','list','back')+`<div class="sum"><div><b>${fmt(rows.reduce((a,r)=>a+r.l.kg,0))}</b><span>كجم اتجهزت</span></div><div><b>${rows.length}</b><span>تسجيل</span></div><div><b>${new Set(rows.map(r=>r.o.id)).size}</b><span>طلبيات</span></div></div>`+(rows.map(({o,l})=>`<div class="day"><div class="h"><b>${esc(o.customer)}</b><b>${fmt(l.kg)} كجم</b></div><p class="mut">${esc(o.lines[l.line].item)}</p></div>`).join('')||'<div class="empty">مفيش تجهيز مسجّل النهاردة.</div>'));}
+function settings(){const s=read();shell('إعدادات الصباغة','خاصة بقسم الصباغة فقط',btn('رجوع للصباغة','list','back')+`<label>التنبيه لما يتبقى كام حوض؟<input id="dye-limit" type="number" min="0" max="999" step="1" inputmode="numeric" value="${s.threshold}"></label>${btn('حفظ الإعدادات','limit','pri')}<div class="sec">نقل بيانات تطبيق الصباغة المنفصل</div><p class="mut">اختار نسخة التصدير. هنضيف الطلبيات الجديدة بس، من غير مسح أو مزامنة مع التطبيق القديم.</p>${btn('استيراد نسخة الصباغة','import')}<input type="file" id="dye-import" accept="application/json,.json" hidden>`);}
+const dateOK=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(new Date(x));
+function parseImport(data){if(data?.schema!==1||!Array.isArray(data.orders)||data.orders.length>10000)throw Error('format');return data.orders.map(o=>{
+ if(typeof o.id!=='string'||!o.id||typeof o.customer!=='string'||!o.customer.trim()||!dateOK(o.date))throw Error('order');
+ const old=Array.isArray(o.lines)&&o.lines.length?o.lines:[{weight:o.tubWeight,tubs:o.tubs}];
+ if(old.length>100)throw Error('lines');const item=[o.fabricType,o.fabricName].filter(x=>typeof x==='string'&&x.trim()).join(' · ').slice(0,120)||'صنف صباغة';
+ const lines=old.map(l=>{if(!Number.isFinite(l.weight)||l.weight<=0||l.weight>100000||!Number.isInteger(l.tubs)||l.tubs<1||l.tubs>100000)throw Error('line');return {item,weight:l.weight,tubs:l.tubs};});
+ if(!Array.isArray(o.logs)||o.logs.length>10000)throw Error('logs');
+ const result={id:uid(),importSource:o.id,customer:o.customer.slice(0,100),date:o.date,lines,logs:[]};
+ for(const l of o.logs.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)))){let balance=l.kg;const date=String(l.at).slice(0,10);if(!Number.isFinite(balance)||balance<=0||!dateOK(date))throw Error('log');lines.forEach((_,i)=>{const take=Math.min(balance,remaining(result,i));if(take>0){result.logs.push({line:i,kg:take,date});balance=Math.round((balance-take)*100)/100;}});if(balance>0)throw Error('log overflow');}
+ return result;
+ });}
+async function importFile(input){const f=input.files?.[0];if(!f)return;if(f.size>5e6){toast('حجم الملف كبير',1);return;}try{pending=parseImport(JSON.parse(await f.text()));const known=new Set(read().orders.map(x=>x.importSource));let add=[];for(const o of pending){if(!known.has(o.importSource)){add.push(o);known.add(o.importSource);}}
+ pending=add;if(!add.length){toast('مفيش طلبيات جديدة في النسخة');return;}
+ shell('معاينة الاستيراد','الطلبيات القديمة مش هتتمسح',btn('إلغاء','settings','back')+add.map(o=>`<div class="day"><b>${esc(o.customer)}</b><p class="mut">${fd(o.date)} · ${fmt(sums(o).t)} حوض</p></div>`).join('')+btn(`إضافة ${add.length} طلبية`,'confirm-import','pri'));}catch(_){toast('اختار نسخة تصدير سليمة من تطبيق الصباغة',1);} }
+window.addEventListener('afterprint',()=>document.body.classList.remove('dye-print'));
+document.addEventListener('submit',e=>{if(e.target.id==="dye-form"){e.preventDefault();e.target.querySelector("[data-dye=save]").click();}});
+document.addEventListener('input',e=>{if(e.target.closest('#dye-form'))formTotals();});
+document.addEventListener('change',e=>{if(e.target.id==='dye-import')importFile(e.target);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dye]');if(!b)return;const a=b.dataset.dye;try{switch(a){
+ case 'more':st.tab='more';go();break; case 'list':list();break;case 'today':todayView();break;case 'settings':settings();break;
+ case 'new':draft={customer:'',lines:[{item:'',tubs:'',weight:''}]};form();break;
+ case 'add':collect();if(draft.lines.length>=14){toast('الحد الأقصى 14 بند في الطلبية',1);break;}draft.lines.push({item:'',tubs:'',weight:''});form();break;
+ case 'remove':collect();draft.lines.splice(+b.dataset.i,1);form();break;
+ case 'save':{collect();const customer=draft.customer.trim(),lines=draft.lines.map(l=>({item:l.item.trim(),tubs:num(l.tubs),weight:num(l.weight)}));if(!customer||lines.some(l=>!l.item||!Number.isInteger(l.tubs)||l.tubs<1||l.tubs>100000||!Number.isFinite(l.weight)||l.weight<.01||l.weight>100000)){toast('اكتب العميل والصنف وعدد الأحواض ووزن الحوض',1);break;}
+   const s=read();current=uid();s.orders.push({id:current,customer,lines,date:today(),logs:[]});write(s);order();toast('اتحفظت طلبية الصباغة');break;}
+ case 'open':current=b.dataset.id;order();break;
+ case 'log':{const s=read(),o=s.orders.find(x=>x.id===current),line=+$d('dye-log-line').value,v=num($d('dye-log-kg').value);if(!(v>=.01)||v>remaining(o,line)){toast('اكتب كمية صحيحة ما تزيدش عن متبقي البند',1);break;}o.logs.push({line,kg:Math.round(v*100)/100,date:today()});write(s);order();toast('اتسجل التجهيز');break;}
+ case 'print':document.body.classList.add('dye-print');window.print();break;
+ case 'limit':{const raw=$d('dye-limit').value,n=Number(raw);if(!raw||!Number.isInteger(n)||n<0||n>999){toast('اكتب عدد أحواض صحيح',1);break;}const s=read();s.threshold=n;write(s);toast('اتحفظ حد التنبيه');break;}
+ case 'import':$d('dye-import').click();break;
+ case 'confirm-import':{const s=read(),seen=new Set(s.orders.map(x=>x.importSource));for(const o of pending||[]){if(!seen.has(o.importSource)){s.orders.push(o);seen.add(o.importSource);}}write(s);pending=null;list();toast('اتضافت طلبيات الصباغة');break;}
+ }}catch(_){toast('التغيير ما اتحفظش. تأكد إن تخزين المتصفح متاح.',1);} });
+})();
 </script>
 </body>
 </html>
