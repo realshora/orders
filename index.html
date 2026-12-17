@@ -144,6 +144,19 @@ nav .fab.on{background:linear-gradient(160deg,#a85a2d,#7f3f1d);box-shadow:0 12px
 .dye-ui .dye-weight{border:1px solid var(--ln);background:rgba(223,232,227,.32);border-radius:20px;padding:10px 12px;margin-top:12px}
 .dye-ui .dye-weight .two{gap:10px}.dye-ui .dye-weight label{margin-bottom:2px}.dye-ui .dye-weight .lineTotal{margin-top:5px}.dye-ui [data-group-total]{padding-top:7px;font-weight:600}
 .dye-ui .dye-variant+.dye-variant{border-top:1px solid var(--ln);padding-top:8px;margin-top:8px}
+
+/* tap feedback on the two order choices */
+.orders-picker .order-choice{position:relative;overflow:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent}
+.orders-picker .order-choice.is-press{transform:scale(1.025);box-shadow:0 10px 26px rgba(23,35,33,.14);transition:transform .11s cubic-bezier(.2,.7,.3,1),box-shadow .11s ease}
+.orders-picker .order-choice>*{position:relative;z-index:2}
+.orders-picker .burst-dot{position:absolute;left:var(--bx,50%);top:var(--by,50%);pointer-events:none;border-radius:50%;opacity:0;z-index:1;width:170px;height:170px;margin:0;background:radial-gradient(circle,rgba(49,86,82,.55) 0%,rgba(49,86,82,.28) 44%,rgba(49,86,82,0) 72%);transform:translate(-50%,-50%) scale(.15);animation:burstDot .24s cubic-bezier(.15,.8,.35,1) forwards}
+.orders-picker .order-choice[data-dye] .burst-dot{background:radial-gradient(circle,rgba(205,116,55,.45) 0%,rgba(205,116,55,.22) 44%,rgba(205,116,55,0) 70%)}
+.orders-picker .order-choice .choice-icon{animation:none}
+.orders-picker .order-choice.is-press .choice-icon{transform:scale(1.12);transition:transform .11s ease}
+@keyframes burstDot{0%{opacity:.95;transform:translate(-50%,-50%) scale(.15)}55%{opacity:.55}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+@media (prefers-reduced-motion: reduce){.orders-picker .burst-dot{display:none}.orders-picker .order-choice.is-press{transform:none}.orders-picker .order-choice.is-press .choice-icon{transform:none}}
+
+.dye-ui button.del{color:var(--rd)}
 </style>
 </head>
 <body>
@@ -211,6 +224,26 @@ function landingView(){
  const chev='<svg class="choice-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>';
  return head('الطلبيات','اختار القسم اللي عايز تفتحه')+`<main class="orders-picker"><button class="card order-choice" data-act="tab" data-t="home"> <span class="choice-icon colors">${colorsIcon}</span><span class="choice-copy"><b>الألوان</b><small>الطلبيات الجارية والمؤرشفة</small></span>${chev}</button><button class="card order-choice" data-dye="list" data-entry="landing"><span class="choice-icon dyeing">${dyeIcon}</span><span class="choice-copy"><b>الصباغة</b><small>طلبيات المخزن وورق التجهيز</small></span>${chev}</button></main>`;
 }
+
+(function(){
+ var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,pass=false,busy=false;
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('.orders-picker .order-choice'):null;
+  if(!b)return;
+  if(pass){pass=false;return;}
+  if(busy){e.preventDefault();e.stopPropagation();return;}
+  e.preventDefault();e.stopPropagation();
+  if(reduce){pass=true;b.click();return;}
+  busy=true;
+  var r=b.getBoundingClientRect(),cx=e.clientX||0,cy=e.clientY||0;
+  var x=(cx>r.left&&cx<r.right?cx:r.left+r.width/2)-r.left,y=(cy>r.top&&cy<r.bottom?cy:r.top+r.height/2)-r.top;
+  b.style.setProperty('--bx',x+'px');b.style.setProperty('--by',y+'px');
+  b.classList.add('is-press');
+  var g=document.createElement('span');g.className='burst-dot';g.setAttribute('aria-hidden','true');b.appendChild(g);setTimeout(function(){g.remove()},340);
+
+  setTimeout(function(){busy=false;pass=true;b.click()},180);
+ },true);
+})();
 
 function homeView(){
   const act=S.filter(o=>!o.archived),td=today();
@@ -498,7 +531,7 @@ const ready=(o,i)=>o.logs.filter(x=>x.line===i).reduce((s,x)=>s+x.kg,0);
 const remaining=(o,i)=>Math.max(0,Math.round((kg(o.lines[i])-ready(o,i))*100)/100);
 const sums=o=>o.lines.reduce((a,l,i)=>({t:a.t+l.tubs,k:a.k+kg(l),r:a.r+remaining(o,i),rt:a.rt+Math.ceil(remaining(o,i)/l.weight-1e-8)}),{t:0,k:0,r:0,rt:0});
 const status=(a,n)=>!a.r?'اتجهزت':a.rt<=n?'قربت تخلص':'شغالة';
-let current=null, draft=null, from='more', pending=null;
+let current=null, draft=null, from='more', pending=null, pendingEdit=null;
 function shell(title,subtitle,inner,print=''){st.tab=from;document.body.classList.remove('dye-print');$d('app').innerHTML=`<div class="dye-ui"><div class="dye-noprint">${head(title,subtitle)}<main>${inner}</main></div>${print}</div>`+nav();window.scrollTo(0,0);}
 function list(){const s=read();current=null;draft=null;const o=s.orders;
  const active=o.filter(x=>sums(x).r).length, low=o.filter(x=>{const a=sums(x);return a.r&&a.rt<=s.threshold;}).length;
@@ -506,7 +539,8 @@ function list(){const s=read();current=null;draft=null;const o=s.orders;
 const blankWeight=()=>({tubs:'',weight:''});
 function form(focus){
  const group=(g,i)=>`<div class="day" data-group="${i}"><div class="line-top"><b>بند ${i+1}</b>${draft.groups.length>1?btn('حذف البند','remove','ib del',`data-i="${i}"`):''}</div><label>الصنف<input data-item value="${esc(g.item)}" maxlength="120" required></label>${g.weights.map((l,j)=>`<div class="dye-weight" data-weight="${j}"><div class="line-top"><b>وزن ${j+1}</b>${g.weights.length>1?btn('حذف الوزن','remove-weight','ib del',`data-i="${i}" data-j="${j}"`):''}</div><div class="two"><label>عدد الأحواض<input data-k="tubs" inputmode="numeric" value="${esc(l.tubs)}" required></label><label>وزن الحوض (كجم)<input data-k="weight" inputmode="decimal" value="${esc(l.weight)}" required></label></div><p class="mut lineTotal" data-weight-total></p></div>`).join('')}${btn('إضافة وزن','add-weight','ghost',`data-i="${i}"`)}<p class="mut lineTotal" data-group-total></p></div>`;
- shell('استلام طلبية صباغة',fd(today()),btn('رجوع للصباغة','list','back')+`<form id="dye-form" novalidate><label>اسم العميل<input id="dye-customer" value="${esc(draft.customer)}" maxlength="100" required></label>${draft.groups.map(group).join('')}<p class="mut lineTotal" id="dye-grand"></p>${btn('إضافة بند','add')}${btn('حفظ الطلبية','save','pri')}</form>`);formTotals();
+ const editing=!!draft.editId;
+ shell(editing?'تعديل طلبية صباغة':'استلام طلبية صباغة',fd(today()),btn(editing?'رجوع للطلبية':'رجوع للصباغة',editing?'cancel-edit':'list','back')+`<form id="dye-form" novalidate><label>اسم العميل<input id="dye-customer" value="${esc(draft.customer)}" maxlength="100" required></label>${draft.groups.map(group).join('')}<p class="mut lineTotal" id="dye-grand"></p>${btn('إضافة بند','add')}${btn(editing?'حفظ التعديل':'حفظ الطلبية','save','pri')}</form>`);formTotals();
  if(focus){const target=document.querySelector(`[data-group="${focus[0]}"] [data-weight="${focus[1]}"] [data-k="weight"]`);target?.focus({preventScroll:true});target?.scrollIntoView({block:'center'});}
 }
 function collect(){draft.customer=$d('dye-customer').value;document.querySelectorAll('#dye-form [data-group]').forEach((r,i)=>{const g=draft.groups[i];g.item=r.querySelector('[data-item]').value;r.querySelectorAll('[data-weight]').forEach((w,j)=>w.querySelectorAll('[data-k]').forEach(x=>g.weights[j][x.dataset.k]=x.value));});}
@@ -517,7 +551,8 @@ function order(){const s=read(),o=s.orders.find(x=>x.id===current);if(!o){list()
  const lines=grouped(o).map(g=>`<div class="day"><div class="h"><b>${esc(g[0].l.item)}</b><small class="mut">${fmt(g.length)} وزن</small></div>${g.map(({l,i})=>`<div class="dye-variant"><p><b>${fmt(l.tubs)} حوض × ${fmt(l.weight)} كجم</b></p><p class="mut">إجمالي ${fmt(kg(l))} كجم · متبقي ${fmt(remaining(o,i))} كجم</p></div>`).join('')}</div>`).join('');
  const form=a.r?`<div class="sec">تسجيل تجهيز</div><label>البند<select id="dye-log-line">${o.lines.map((l,i)=>remaining(o,i)>0?`<option value="${i}">${esc(l.item)} · حوض ${fmt(l.weight)} كجم</option>`:'').join('')}</select></label><label>الكمية اللي اتجهزت (كجم)<input id="dye-log-kg" inputmode="decimal" placeholder="بالكيلو"></label>${btn('سجّل التجهيز','log','pri')}`:'';
  const rows=o.logs.slice().reverse().map(l=>`<div class="day"><div class="h"><b>${fmt(l.kg)} كجم</b><small class="mut">${fd(l.date)}</small></div><p class="mut">${esc(o.lines[l.line].item)}</p></div>`).join('');
- shell('طلبية صباغة',esc(o.customer),btn('رجوع للطلبيات','list','back')+summary+(a.r&&a.rt<=s.threshold?`<div class="hint">الطلبية قربت تخلص. باقي ${fmt(a.rt)} حوض.</div>`:'')+lines+btn('طباعة ورقة التجهيز','print')+form+`<div class="sec">سجل التجهيز</div>${rows||'<p class="mut">مفيش تجهيز مسجّل.</p>'}`,printSheet(o,a));}
+ shell('طلبية صباغة',esc(o.customer),btn('رجوع للطلبيات','list','back')+summary+`<div class="two dye-actions">${btn('تعديل الطلبية','edit')}${btn('حذف الطلبية','del','ghost del')}</div>`+(a.r&&a.rt<=s.threshold?`<div class="hint">الطلبية قربت تخلص. باقي ${fmt(a.rt)} حوض.</div>`:'')+lines+btn('طباعة ورقة التجهيز','print')+form+`<div class="sec">سجل التجهيز</div>${rows||'<p class="mut">مفيش تجهيز مسجّل.</p>'}`,printSheet(o,a));}
+function confirmEdit(dropped){shell('تأكيد التعديل','الوزن اللي بيتغير أو يتمسح بيشيل معاه سجل التجهيز',btn('رجوع للتعديل','cancel-edit','back')+`<div class="hint">التعديل هيشيل ${fmt(dropped)} تسجيل تجهيز. لو عايز تحافظ عليهم، رجّع نفس عدد الأحواض ووزن الحوض زي ما هما.</div>`+btn('أكمل التعديل','confirm-edit','ghost del'));}
 function printSheet(o,a){return `<article class="print-sheet"><header><img src="logo.png" alt="التوحيد إيجيبت"><div><h1>ورقة تجهيز طلبية صباغة</h1><p>التوحيد إيجيبت · قسم التجهيز</p></div></header><p><b>العميل:</b> ${esc(o.customer)}</p><p><b>التاريخ:</b> ${fd(o.date)}</p><div class="pstats"><b>${fmt(a.t)} حوض إجمالي</b><b>${fmt(a.k)} كجم إجمالي</b><b>${fmt(a.rt)} حوض متبقي</b></div><table><thead><tr><th>الصنف</th><th>عدد الأحواض</th><th>وزن الحوض</th><th>الإجمالي</th><th>اتجهز</th><th>المتبقي</th></tr></thead><tbody>${grouped(o).map(g=>g.map(({l,i},j)=>`<tr><td>${j===0?esc(l.item):''}</td><td>${fmt(l.tubs)}</td><td>${fmt(l.weight)} كجم</td><td>${fmt(kg(l))} كجم</td><td>${fmt(ready(o,i))} كجم</td><td>${fmt(remaining(o,i))} كجم</td></tr>`).join('')).join('')}</tbody></table><section class="pnotes"><b>ملاحظات التجهيز</b><div></div><div></div><div></div></section><footer><span>اسم المنفّذ: ........................</span><span>التاريخ: ........................</span></footer></article>`;}
 function todayView(){const rows=read().orders.flatMap(o=>o.logs.filter(l=>l.date===today()).map(l=>({o,l})));shell('تجهيز الصباغة النهاردة',fd(today()),btn('رجوع للصباغة','list','back')+`<div class="sum"><div><b>${fmt(rows.reduce((a,r)=>a+r.l.kg,0))}</b><span>كجم اتجهزت</span></div><div><b>${rows.length}</b><span>تسجيل</span></div><div><b>${new Set(rows.map(r=>r.o.id)).size}</b><span>طلبيات</span></div></div>`+(rows.map(({o,l})=>`<div class="day"><div class="h"><b>${esc(o.customer)}</b><b>${fmt(l.kg)} كجم</b></div><p class="mut">${esc(o.lines[l.line].item)}</p></div>`).join('')||'<div class="empty">مفيش تجهيز مسجّل النهاردة.</div>'));}
 function settings(){const s=read();shell('إعدادات الصباغة','خاصة بقسم الصباغة فقط',btn('رجوع للصباغة','list','back')+`<label>التنبيه لما يتبقى كام حوض؟<input id="dye-limit" type="number" min="0" max="999" step="1" inputmode="numeric" value="${s.threshold}"></label>${btn('حفظ الإعدادات','limit','pri')}<div class="sec">نقل بيانات تطبيق الصباغة المنفصل</div><p class="mut">اختار نسخة التصدير. هنضيف الطلبيات الجديدة بس، من غير مسح أو مزامنة مع التطبيق القديم.</p>${btn('استيراد نسخة الصباغة','import')}<input type="file" id="dye-import" accept="application/json,.json" hidden>`);}
@@ -547,8 +582,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dye]');if(
  case 'add-weight':{collect();if(draft.groups.flatMap(g=>g.weights).length>=14){toast('الحد الأقصى 14 وزن في الطلبية',1);break;}const i=+b.dataset.i,g=draft.groups[i];g.weights.push({tubs:g.weights.at(-1).tubs,weight:''});form([i,g.weights.length-1]);break;}
  case 'remove-weight':collect();draft.groups[+b.dataset.i].weights.splice(+b.dataset.j,1);form();break;
  case 'save':{collect();const customer=draft.customer.trim(),lines=draft.groups.flatMap((g,group)=>g.weights.map(l=>({item:g.item.trim(),group,tubs:num(l.tubs),weight:num(l.weight)})));if(!customer||lines.some(l=>!l.item||!Number.isInteger(l.tubs)||l.tubs<1||l.tubs>100000||!Number.isFinite(l.weight)||l.weight<.01||l.weight>100000)){toast('اكتب العميل والصنف وعدد الأحواض ووزن الحوض',1);break;}
-   const s=read();current=uid();s.orders.push({id:current,customer,lines,date:today(),logs:[]});write(s);order();toast('اتحفظت طلبية الصباغة');break;}
+   const s=read();
+   if(draft.editId){const o=s.orders.find(x=>x.id===draft.editId);if(!o){toast('الطلبية مش موجودة',1);list();break;}
+    const key=l=>[l.item,Number(l.tubs),Number(l.weight)].join('|');const pool=new Map();
+    o.logs.forEach(g=>{const k=key(o.lines[g.line]);if(!pool.has(k))pool.set(k,[]);pool.get(k).push(g);});
+    const logs=[];let dropped=0;
+    lines.forEach((l,i)=>{const arr=pool.get(key(l));if(!arr||!arr.length)return;let cap=kg(l);arr.forEach(g=>{const take=Math.min(g.kg,cap);if(take>0){logs.push({line:i,kg:Math.round(take*100)/100,date:g.date});cap=Math.round((cap-take)*100)/100;}else dropped++;});pool.delete(key(l));});
+    pool.forEach(arr=>{dropped+=arr.length;});
+    const apply=()=>{o.customer=customer;o.lines=lines;o.logs=logs;write(s);current=o.id;draft=null;pendingEdit=null;order();toast('اتحفظ التعديل');};
+    if(dropped){pendingEdit=apply;confirmEdit(dropped);break;}
+    apply();break;}
+   current=uid();s.orders.push({id:current,customer,lines,date:today(),logs:[]});write(s);draft=null;order();toast('اتحفظت طلبية الصباغة');break;}
  case 'open':current=b.dataset.id;order();break;
+ case 'edit':{const o=read().orders.find(x=>x.id===current);if(!o){list();break;}draft={customer:o.customer,editId:o.id,groups:grouped(o).map(g=>({item:g[0].l.item,weights:g.map(({l})=>({tubs:l.tubs,weight:l.weight}))}))};form();break;}
+ case 'cancel-edit':draft=null;pendingEdit=null;order();break;
+ case 'confirm-edit':{const f=pendingEdit;pendingEdit=null;if(f)f();break;}
+ case 'del':{const o=read().orders.find(x=>x.id===current);if(!o){list();break;}const a=sums(o);shell('حذف الطلبية',esc(o.customer),btn('رجوع للطلبية','open-back','back')+`<div class="hint">هتتمسح الطلبية وكل سجل التجهيز بتاعها (${fmt(a.t)} حوض إجمالي). مفيش رجوع بعد الحذف.</div>`+btn('احذف الطلبية','del-yes','ghost del'));break;}
+ case 'del-yes':{const s=read();s.orders=s.orders.filter(x=>x.id!==current);write(s);current=null;list();toast('اتمسحت الطلبية');break;}
+ case 'open-back':order();break;
  case 'log':{const s=read(),o=s.orders.find(x=>x.id===current),line=+$d('dye-log-line').value,v=num($d('dye-log-kg').value);if(!(v>=.01)||v>remaining(o,line)){toast('اكتب كمية صحيحة ما تزيدش عن متبقي البند',1);break;}o.logs.push({line,kg:Math.round(v*100)/100,date:today()});write(s);order();toast('اتسجل التجهيز');break;}
  case 'print':document.body.classList.add('dye-print');window.print();break;
  case 'limit':{const raw=$d('dye-limit').value,n=Number(raw);if(!raw||!Number.isInteger(n)||n<0||n>999){toast('اكتب عدد أحواض صحيح',1);break;}const s=read();s.threshold=n;write(s);toast('اتحفظ حد التنبيه');break;}
