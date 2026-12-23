@@ -276,6 +276,7 @@ const last=o=>o.entries.map(e=>e.d).filter(Boolean).sort().pop()||'';
 function byColor(o){const m={};o.colors.forEach(c=>m[c]=0);o.entries.forEach(e=>{for(const c in e.q)m[c]=(m[c]||0)+e.q[c]});return m}
 function hexes(n,o){const p=n.split('*').map(nameHex),c=o&&o.cc&&o.cc[n];if(c)return p.length>1?[c].concat(p.slice(1)):[c];return p}
 function hex(n,o){const p=hexes(n,o);if(p.length<2)return p[0];const g=100/p.length,s=[];p.forEach((c,i)=>{const a=i*g,b=(i+1)*g;s.push(`${c} ${(i?a+2.5:a).toFixed(2)}% ${(i===p.length-1?b:b-2.5).toFixed(2)}%`);if(i<p.length-1)s.push(`#f4f6f3 ${(b-2.5).toFixed(2)}% ${(b+2.5).toFixed(2)}%`)});return `linear-gradient(to left,${s.join(',')})`}
+function swPaint(g,q,x,y,w,h){const n=q.length||1,seg=w/n;for(let i=0;i<n;i++){g.fillStyle=q[i];g.fillRect(x+w-(i+1)*seg-0.5,y,seg+1,h)}}
 const dot=(n,o)=>`<i class="dot" style="background:${hex(n,o)}"></i>`;
 const sw=(o,n,s=34)=>{const id=(o.cp||{})[n];return id&&P[id]?`<img class="cth" style="width:${s}px;height:${s}px" src="${P[id]}" alt="">`:`<i class="dot" style="background:${hex(n,o)};width:${Math.round(s*.6)}px;height:${Math.round(s*.6)}px;margin:auto"></i>`};
 const dotBtn=(n,o,k)=>`<button class="dotb" data-act="col" data-id="${o.id}" data-k="${esc(k)}" aria-label="تعديل لون ${esc(k)}">${dot(n,o)}</button>`;
@@ -425,7 +426,7 @@ async function makeRep(o){
     const ca=cartons(o),tt=total(o),INK='#2a1a10',AC='#9a5f33',noteA='وزن الكرتونة الصافي '+fmt(cw(o))+' كجم، وآخر كمية بتقفل المتاح بكرتونة جزئية.';
     const rows=c=>{const rh=Math.min(c.maxH,(c.bot-c.top)/Math.max(n,1)),f=Math.max(.7,Math.min(1,rh/90)),s=Math.min(c.maxS,rh-16);
       cs.forEach((cl,i)=>{const y=c.top+i*rh,cy=y+rh/2,sx=c.sw.x-s,sy=cy-s/2,path=()=>{if(c.round){g.beginPath();g.arc(sx+s/2,cy,s/2,0,7)}else rr(sx,sy,s,s,14)};
-        g.save();path();g.clip();if(cp[i])cover(cp[i],sx,sy,s,s);else{const q=hexes(cl,o);g.fillStyle=q[0];g.fillRect(sx,sy,s,s);if(q[1]){g.fillStyle=q[1];g.fillRect(sx+s/2,sy,s/2,s)}}g.restore();
+        g.save();path();g.clip();if(cp[i])cover(cp[i],sx,sy,s,s);else swPaint(g,hexes(cl,o),sx,sy,s,s);g.restore();
         g.strokeStyle=st.tpl===6?'#aaa':'rgba(60,40,20,.25)';g.lineWidth=2;path();g.stroke();
         T(cl,sx-18,cy,Math.round(c.name.sz*f),c.name.wt,c.name.col,'right',380);
         T(ctxt(o,bc[cl]),c.cart.x,cy,Math.round(c.cart.sz*f),400,c.cart.col,'center',320);
@@ -518,7 +519,7 @@ async function makeRep(o){
     const top=hy+52,bot=bb-190,rh=Math.min(104,(bot-top)/Math.max(n,1)),s=Math.min(76,rh-16),f=Math.max(.7,Math.min(1,rh/90));
     cs.forEach((c,i)=>{const y=top+i*rh,cy=y+rh/2,x=W-170-s,yy=cy-s/2;
       T(String(i+1).padStart(2,'0'),W-100,cy,Math.round(30*f),500,GY,'right');
-      g.save();rr(x,yy,s,s,10);g.clip();if(cp[i])cover(cp[i],x,yy,s,s);else{const q=hexes(c,o);g.fillStyle=q[0];g.fillRect(x,yy,s,s);if(q[1]){g.fillStyle=q[1];g.fillRect(x+s/2,yy,s/2,s)}}g.restore();
+      g.save();rr(x,yy,s,s,10);g.clip();if(cp[i])cover(cp[i],x,yy,s,s);else swPaint(g,hexes(c,o),x,yy,s,s);g.restore();
       g.strokeStyle='rgba(247,240,230,.55)';g.lineWidth=2;rr(x,yy,s,s,10);g.stroke();
       T(c,x-18,cy,Math.round(36*f),700,CR,'right',430);T(ctxt(o,bc[c]),560,cy,Math.round(28*f),400,'#e8dccb','center',360);T(fmt(bc[c]),230,cy,Math.round(40*f),800,'#fff','center');
       if(i<n-1){g.fillStyle='rgba(247,240,230,.16)';g.fillRect(80,y+rh,W-160,2)}});
@@ -542,7 +543,7 @@ async function makeRep(o){
   const top=600,bot=1195,rh=Math.min(110,(bot-top)/Math.max(n,1)),s=Math.min(84,rh-20),f=Math.max(.7,Math.min(1,rh/90));
   cs.forEach((c,i)=>{const y=top+i*rh,cy=y+rh/2,x=1030-s,yy=cy-s/2;
     T(String(i+1),1090,cy,Math.round(34*f),700,MU,'center');
-    g.save();rr(x,yy,s,s,14);g.clip();if(cp[i])cover(cp[i],x,yy,s,s);else{const q=hexes(c,o);g.fillStyle=q[0];g.fillRect(x,yy,s,s);if(q[1]){g.fillStyle=q[1];g.fillRect(x+s/2,yy,s/2,s)}}g.restore();
+    g.save();rr(x,yy,s,s,14);g.clip();if(cp[i])cover(cp[i],x,yy,s,s);else swPaint(g,hexes(c,o),x,yy,s,s);g.restore();
     g.strokeStyle='#d8c9b4';g.lineWidth=2;rr(x,yy,s,s,14);g.stroke();
     T(c,x-20,cy,Math.round(38*f),700,'#2a1a10','right',360);
     T(ctxt(o,bc[c]),470,cy,Math.round(30*f),500,'#6b5645','center',320);
