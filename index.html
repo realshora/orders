@@ -274,8 +274,8 @@ const ctxt=(o,kg)=>{const c=ct(o,kg);return c.f+' كرتونة'+(c.r?' + '+fmt(c
 function cartons(o){const bc=byColor(o);let f=0,p=0;for(const c in bc){const x=ct(o,bc[c]);f+=x.f;if(x.r)p++}return{f,p,n:f+p}}
 const last=o=>o.entries.map(e=>e.d).filter(Boolean).sort().pop()||'';
 function byColor(o){const m={};o.colors.forEach(c=>m[c]=0);o.entries.forEach(e=>{for(const c in e.q)m[c]=(m[c]||0)+e.q[c]});return m}
-function hexes(n,o){const c=o&&o.cc&&o.cc[n];if(c)return [c];return n.split('*').map(nameHex)}
-function hex(n,o){const p=hexes(n,o);return p.length>1?`linear-gradient(135deg,${p[0]} 50%,${p[1]} 50%)`:p[0]}
+function hexes(n,o){const p=n.split('*').map(nameHex),c=o&&o.cc&&o.cc[n];if(c)return p.length>1?[c].concat(p.slice(1)):[c];return p}
+function hex(n,o){const p=hexes(n,o);if(p.length<2)return p[0];const g=100/p.length,s=[];p.forEach((c,i)=>{const a=i*g,b=(i+1)*g;s.push(`${c} ${(i?a+2.5:a).toFixed(2)}% ${(i===p.length-1?b:b-2.5).toFixed(2)}%`);if(i<p.length-1)s.push(`#f4f6f3 ${(b-2.5).toFixed(2)}% ${(b+2.5).toFixed(2)}%`)});return `linear-gradient(to left,${s.join(',')})`}
 const dot=(n,o)=>`<i class="dot" style="background:${hex(n,o)}"></i>`;
 const sw=(o,n,s=34)=>{const id=(o.cp||{})[n];return id&&P[id]?`<img class="cth" style="width:${s}px;height:${s}px" src="${P[id]}" alt="">`:`<i class="dot" style="background:${hex(n,o)};width:${Math.round(s*.6)}px;height:${Math.round(s*.6)}px;margin:auto"></i>`};
 const dotBtn=(n,o,k)=>`<button class="dotb" data-act="col" data-id="${o.id}" data-k="${esc(k)}" aria-label="تعديل لون ${esc(k)}">${dot(n,o)}</button>`;
@@ -298,7 +298,7 @@ function colSheet(){
   return `<div class="csheet" data-act="colclose"><div class="cbox" data-act="none" role="dialog" aria-modal="true" aria-label="تعديل لون الدايرة">
   <div class="cgrab"></div>
   <div class="chead"><b>لون الدايرة</b><span>${esc(c.k)}</span></div>
-  <div class="cprev-wrap"><div class="cprev" id="cprev" style="background:${v}"></div><div class="cmeta"><b id="chex" dir="ltr">${String(v).toUpperCase()}</b><small id="cnote">${isD?'اللون الأصلي':'لون مخصص محفوظ'}</small></div></div>
+  <div class="cprev-wrap"><div class="cprev" id="cprev" style="background:${hex(c.k,o)}"></div><div class="cmeta"><b id="chex" dir="ltr">${String(v).toUpperCase()}</b><small id="cnote">${isD?'اللون الأصلي':'لون مخصص محفوظ'}</small></div></div>
   <label class="cpick">اختار أي لون من عندك<input type="color" id="cv" value="${v}" aria-label="منتقي اللون"></label>
   <div class="cquick">${QUICK.map(q=>`<button class="cq" data-act="colset" data-v="${q}" style="background:${q}" aria-label="${q}"></button>`).join('')}</div>
   <div class="cbtns"><button data-act="collite" data-s="-1">أغمق</button><button data-act="collite" data-s="1">أفتح</button><button data-act="coldef">الأصلي</button></div>
@@ -308,7 +308,7 @@ function setCol(v){
   if(!/^#[0-9a-f]{6}$/.test(v))return;
   c.v=v;(o.cc=o.cc||{})[c.k]=v;save();
   const p=document.getElementById('cprev'),h=document.getElementById('chex'),i=document.getElementById('cv'),n=document.getElementById('cnote');
-  if(p)p.style.background=v;if(h)h.textContent=v.toUpperCase();
+  if(p)p.style.background=hex(c.k,o);if(h)h.textContent=v.toUpperCase();
   if(i&&i.value.toLowerCase()!=v)i.value=v;
   if(n)n.textContent=(o.cc&&o.cc[c.k]&&v!=String(defHex(c.k)).toLowerCase())?'لون مخصص محفوظ':'اللون الأصلي';
 }
